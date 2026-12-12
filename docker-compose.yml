@@ -1,0 +1,40 @@
+services:
+  indus-mysql:
+    image: mysql:8.0
+    container_name: indus-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: indus_restaurant
+    ports:
+      - "3306:3306"
+    volumes:
+      - indus-mysql-data:/var/lib/mysql
+      - ./database/indus_restaurant_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - indus-net
+    restart: unless-stopped
+
+  indus-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: indus-backend
+    depends_on:
+      - indus-mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://indus-mysql:3306/indus_restaurant?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      WHATSAPP_ACCESS_TOKEN: dummy_token
+    ports:
+      - "8081:8080"
+    networks:
+      - indus-net
+    restart: unless-stopped
+
+volumes:
+  indus-mysql-data:
+
+networks:
+  indus-net:
+    driver: bridgegit add docker-compose.yml
