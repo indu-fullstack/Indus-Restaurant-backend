@@ -15,7 +15,7 @@ FROM eclipse-temurin:22-jre
 
 WORKDIR /app
 
-COPY --from=build /app/target/indus-restaurant-1.0.0.jar app.jar
+COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
 
