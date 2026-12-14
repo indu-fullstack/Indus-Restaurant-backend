@@ -1,4 +1,3 @@
-
 package com.example.indus.Service;
 
 import com.example.indus.Config.WhatsAppConfig;
@@ -18,6 +17,7 @@ public class WhatsAppService {
         this.config = config;
         this.restTemplate = new RestTemplate();
     }
+
     public String sendTemplateMessage(String mobileNumber,
                                       String templateName,
                                       String languageCode,
@@ -30,25 +30,27 @@ public class WhatsAppService {
             formattedNumber = "91" + formattedNumber;
         }
 
-        java.util.List<java.util.Map<String, Object>> parameters = new java.util.ArrayList<>();
-        for (String val : bodyParams) {
-            java.util.Map<String, Object> paramMap = new java.util.HashMap<>();
-            paramMap.put("type", "text");
-            paramMap.put("text", val != null ? val : "");
-            parameters.add(paramMap);
-        }
-
-        java.util.Map<String, Object> bodyComponent = new java.util.HashMap<>();
-        bodyComponent.put("type", "body");
-        bodyComponent.put("parameters", parameters);
-
         java.util.Map<String, Object> languageMap = new java.util.HashMap<>();
         languageMap.put("code", languageCode);
 
         java.util.Map<String, Object> templateMap = new java.util.HashMap<>();
         templateMap.put("name", templateName);
         templateMap.put("language", languageMap);
-        templateMap.put("components", java.util.List.of(bodyComponent));
+
+        if (bodyParams != null && !bodyParams.isEmpty()) {
+            java.util.List<java.util.Map<String, Object>> parameters = new java.util.ArrayList<>();
+            for (String val : bodyParams) {
+                java.util.Map<String, Object> paramMap = new java.util.HashMap<>();
+                paramMap.put("type", "text");
+                paramMap.put("text", val != null && !val.isBlank() ? val : "-");
+                parameters.add(paramMap);
+            }
+
+            java.util.Map<String, Object> bodyComponent = new java.util.HashMap<>();
+            bodyComponent.put("type", "body");
+            bodyComponent.put("parameters", parameters);
+            templateMap.put("components", java.util.List.of(bodyComponent));
+        }
 
         java.util.Map<String, Object> payload = new java.util.HashMap<>();
         payload.put("messaging_product", "whatsapp");
@@ -56,18 +58,17 @@ public class WhatsAppService {
         payload.put("type", "template");
         payload.put("template", templateMap);
 
-        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(config.getAccessToken());
-        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.APPLICATION_JSON);
 
-        org.springframework.http.HttpEntity<java.util.Map<String, Object>> request =
-                new org.springframework.http.HttpEntity<>(payload, headers);
+        var request = new HttpEntity<>(payload, headers);
 
         try {
-            org.springframework.http.ResponseEntity<String> response =
+            ResponseEntity<String> response =
                     restTemplate.postForEntity(url, request, String.class);
             return response.getBody();
-        } catch (org.springframework.web.client.HttpClientErrorException ex) {
+        } catch (HttpClientErrorException ex) {
             System.err.println("WhatsApp Template Error: " + ex.getResponseBodyAsString());
             return ex.getResponseBodyAsString();
         }
@@ -92,9 +93,7 @@ public class WhatsAppService {
                 )
         );
 
-        HttpEntity<Map<String, Object>> request =
-                new HttpEntity<>(body, headers);
-
+        var request = new HttpEntity<>(body, headers);
         ResponseEntity<String> response =
                 restTemplate.postForEntity(
                         url, request, String.class
