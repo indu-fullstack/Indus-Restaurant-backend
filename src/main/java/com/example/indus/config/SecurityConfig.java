@@ -49,7 +49,7 @@ public class SecurityConfig {
                                 "/api/login",
                                 "/api/food-items",
                                 "/api/food-items/**",
-                                "/api/whatsapp/send"
+                                "/api/whatsapp/**"
                         ).permitAll()
 
                         // Admin APIs - Only ROLE_ADMIN can access

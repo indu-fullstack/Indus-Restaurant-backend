@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyle.parameters;
 
 @Service
 public class WhatsAppService {
