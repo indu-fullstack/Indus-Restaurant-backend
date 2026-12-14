@@ -73,7 +73,6 @@ public class OrderService {
             String orderIdAndStatus = "#IND" + savedOrder.getId() + " (" + savedOrder.getOrderStatus() + ")";
             String paymentDetails = savedOrder.getPaymentMethod() + " • " + savedOrder.getPaymentStatus();
             String customerName = (userName != null && !userName.isBlank()) ? userName : "-";
-            String customerPhone = (userPhone != null && !userPhone.isBlank()) ? userPhone : "-";
 
             String orderedItems = (items != null && !items.isEmpty())
                     ? items.stream()
@@ -81,6 +80,52 @@ public class OrderService {
                     .reduce((a, b) -> a + ", " + b)
                     .orElse("-")
                     : "-";
+
+            // <-- IKKADE ADD CHEYYALI (totalAmountStr ki mundhu) -->
+            String deliveryAddress = "-";
+            if (savedOrder.getAddressId() != null) {
+                Optional<Address> addrOpt = addressRepository.findById(savedOrder.getAddressId());
+                if (addrOpt.isPresent()) {
+                    Address addr = addrOpt.get();
+                    StringBuilder addrSb = new StringBuilder();
+                    if (addr.getFullName() != null && !addr.getFullName().isBlank()) {
+                        addrSb.append(addr.getFullName());
+                    }
+                    if (addr.getMobileNumber() != null && !addr.getMobileNumber().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getMobileNumber());
+                    } else if (userPhone != null && !userPhone.isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(userPhone);
+                    }
+                    if (addr.getHouseNumber() != null && !addr.getHouseNumber().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getHouseNumber());
+                    }
+                    if (addr.getStreet() != null && !addr.getStreet().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getStreet());
+                    }
+                    if (addr.getCity() != null && !addr.getCity().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getCity());
+                    }
+                    if (addr.getState() != null && !addr.getState().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getState());
+                    }
+                    if (addr.getPincode() != null && !addr.getPincode().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", Pincode: ");
+                        addrSb.append(addr.getPincode());
+                    }
+                    if (!addrSb.isEmpty()) {
+                        deliveryAddress = addrSb.toString();
+                    }
+                }
+            }
+            if ("-".equals(deliveryAddress) && userPhone != null && !userPhone.isBlank()) {
+                deliveryAddress = "Phone: " + userPhone;
+            }
 
             String totalAmountStr = "₹" + savedOrder.getTotalAmount();
 
@@ -91,8 +136,8 @@ public class OrderService {
                     orderDate,
                     paymentDetails,
                     customerName,
-                    customerPhone,
-                    orderedItems,
+                    orderedItems,       // <-- ikkada food items
+                    deliveryAddress,    // <-- ikkada customerPhone badhulu deliveryAddress
                     totalAmountStr
             );
         } catch (Exception e) {
@@ -273,7 +318,6 @@ public class OrderService {
             String orderIdAndStatus = "#IND" + cancelledOrder.getId() + " (" + cancelledOrder.getOrderStatus() + ")";
             String paymentDetails = cancelledOrder.getPaymentMethod() + " • " + cancelledOrder.getPaymentStatus();
             String customerName = (userName != null && !userName.isBlank()) ? userName : "-";
-            String customerPhone = (userPhone != null && !userPhone.isBlank()) ? userPhone : "-";
 
             String orderedItems = (items != null && !items.isEmpty())
                     ? items.stream()
@@ -281,6 +325,51 @@ public class OrderService {
                     .reduce((a, b) -> a + ", " + b)
                     .orElse("-")
                     : "-";
+
+            String deliveryAddress = "-";
+            if (cancelledOrder.getAddressId() != null) {
+                Optional<Address> addrOpt = addressRepository.findById(cancelledOrder.getAddressId());
+                if (addrOpt.isPresent()) {
+                    Address addr = addrOpt.get();
+                    StringBuilder addrSb = new StringBuilder();
+                    if (addr.getFullName() != null && !addr.getFullName().isBlank()) {
+                        addrSb.append(addr.getFullName());
+                    }
+                    if (addr.getMobileNumber() != null && !addr.getMobileNumber().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getMobileNumber());
+                    } else if (userPhone != null && !userPhone.isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(userPhone);
+                    }
+                    if (addr.getHouseNumber() != null && !addr.getHouseNumber().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getHouseNumber());
+                    }
+                    if (addr.getStreet() != null && !addr.getStreet().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getStreet());
+                    }
+                    if (addr.getCity() != null && !addr.getCity().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getCity());
+                    }
+                    if (addr.getState() != null && !addr.getState().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", ");
+                        addrSb.append(addr.getState());
+                    }
+                    if (addr.getPincode() != null && !addr.getPincode().isBlank()) {
+                        if (!addrSb.isEmpty()) addrSb.append(", Pincode: ");
+                        addrSb.append(addr.getPincode());
+                    }
+                    if (!addrSb.isEmpty()) {
+                        deliveryAddress = addrSb.toString();
+                    }
+                }
+            }
+            if ("-".equals(deliveryAddress) && userPhone != null && !userPhone.isBlank()) {
+                deliveryAddress = "Phone: " + userPhone;
+            }
 
             String totalAmountStr = "₹" + cancelledOrder.getTotalAmount();
 
@@ -291,8 +380,8 @@ public class OrderService {
                     orderDate,
                     paymentDetails,
                     customerName,
-                    customerPhone,
                     orderedItems,
+                    deliveryAddress,
                     totalAmountStr
             );
         } catch (Exception e) {
