@@ -65,15 +65,32 @@ public class OrderService {
                 }
             }
 
-            int itemCount = (items != null) ? items.size() : 0;
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.ENGLISH);
+            String orderDate = (savedOrder.getOrderDate() != null)
+                    ? savedOrder.getOrderDate().format(formatter)
+                    : LocalDateTime.now().format(formatter);
 
-            List<String> params = List.of(
-                    "#IND" + savedOrder.getId() + " (" + savedOrder.getOrderStatus() + ")",
-                    userName + " | " + userPhone + " | " + savedOrder.getPaymentMethod() + " (" + savedOrder.getPaymentStatus() + ")",
-                    "Total: ₹" + savedOrder.getTotalAmount() + " | Items: " + itemCount
+            String paymentInfo = savedOrder.getPaymentMethod() + " • " + savedOrder.getPaymentStatus()
+                    + " (Total: ₹" + savedOrder.getTotalAmount() + ")";
+
+            String orderedItems = (items != null && !items.isEmpty())
+                    ? items.stream()
+                    .map(item -> item.getFoodName() + " (x" + item.getQuantity() + ") - ₹" + item.getSubtotal())
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("-")
+                    : "-";
+
+            whatsAppService.sendNewOrderAlert(
+                    ownerWhatsAppNumber,
+                    "en_US",
+                    "#IND" + savedOrder.getId(),
+                    savedOrder.getOrderStatus(),
+                    orderDate,
+                    paymentInfo,
+                    userName,
+                    userPhone,
+                    orderedItems
             );
-
-            whatsAppService.sendTemplateMessage(ownerWhatsAppNumber, "new_order_alert", "en_US", params);
         } catch (Exception e) {
             System.err.println("Failed to send WhatsApp notification: " + e.getMessage());
         }
@@ -244,15 +261,32 @@ public class OrderService {
                 }
             }
 
-            int itemCount = (items != null) ? items.size() : 0;
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.ENGLISH);
+            String orderDate = (cancelledOrder.getOrderDate() != null)
+                    ? cancelledOrder.getOrderDate().format(formatter)
+                    : LocalDateTime.now().format(formatter);
 
-            List<String> params = List.of(
-                    "#IND" + cancelledOrder.getId() + " (" + cancelledOrder.getOrderStatus() + ")",
-                    userName + " | " + userPhone + " | " + cancelledOrder.getPaymentMethod() + " (" + cancelledOrder.getPaymentStatus() + ")",
-                    "Total: ₹" + cancelledOrder.getTotalAmount() + " | Items: " + itemCount
+            String paymentInfo = cancelledOrder.getPaymentMethod() + " • " + cancelledOrder.getPaymentStatus()
+                    + " (Total: ₹" + cancelledOrder.getTotalAmount() + ")";
+
+            String orderedItems = (items != null && !items.isEmpty())
+                    ? items.stream()
+                    .map(item -> item.getFoodName() + " (x" + item.getQuantity() + ") - ₹" + item.getSubtotal())
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("-")
+                    : "-";
+
+            whatsAppService.sendNewOrderAlert(
+                    ownerWhatsAppNumber,
+                    "en_US",
+                    "#IND" + cancelledOrder.getId(),
+                    cancelledOrder.getOrderStatus(),
+                    orderDate,
+                    paymentInfo,
+                    userName,
+                    userPhone,
+                    orderedItems
             );
-
-            whatsAppService.sendTemplateMessage(ownerWhatsAppNumber, "new_order_alert", "en_US", params);
         } catch (Exception e) {
             System.err.println("Failed to send WhatsApp cancellation notification: " + e.getMessage());
         }
