@@ -70,8 +70,10 @@ public class OrderService {
                     ? savedOrder.getOrderDate().format(formatter)
                     : LocalDateTime.now().format(formatter);
 
-            String paymentInfo = savedOrder.getPaymentMethod() + " • " + savedOrder.getPaymentStatus()
-                    + " (Total: ₹" + savedOrder.getTotalAmount() + ")";
+            String orderIdAndStatus = "#IND" + savedOrder.getId() + " (" + savedOrder.getOrderStatus() + ")";
+            String paymentDetails = savedOrder.getPaymentMethod() + " • " + savedOrder.getPaymentStatus();
+            String customerName = (userName != null && !userName.isBlank()) ? userName : "-";
+            String customerPhone = (userPhone != null && !userPhone.isBlank()) ? userPhone : "-";
 
             String orderedItems = (items != null && !items.isEmpty())
                     ? items.stream()
@@ -80,16 +82,18 @@ public class OrderService {
                     .orElse("-")
                     : "-";
 
+            String totalAmountStr = "₹" + savedOrder.getTotalAmount();
+
             whatsAppService.sendNewOrderAlert(
                     ownerWhatsAppNumber,
                     "en_US",
-                    "#IND" + savedOrder.getId(),
-                    savedOrder.getOrderStatus(),
+                    orderIdAndStatus,
                     orderDate,
-                    paymentInfo,
-                    userName,
-                    userPhone,
-                    orderedItems
+                    paymentDetails,
+                    customerName,
+                    customerPhone,
+                    orderedItems,
+                    totalAmountStr
             );
         } catch (Exception e) {
             System.err.println("Failed to send WhatsApp notification: " + e.getMessage());
@@ -266,8 +270,10 @@ public class OrderService {
                     ? cancelledOrder.getOrderDate().format(formatter)
                     : LocalDateTime.now().format(formatter);
 
-            String paymentInfo = cancelledOrder.getPaymentMethod() + " • " + cancelledOrder.getPaymentStatus()
-                    + " (Total: ₹" + cancelledOrder.getTotalAmount() + ")";
+            String orderIdAndStatus = "#IND" + cancelledOrder.getId() + " (" + cancelledOrder.getOrderStatus() + ")";
+            String paymentDetails = cancelledOrder.getPaymentMethod() + " • " + cancelledOrder.getPaymentStatus();
+            String customerName = (userName != null && !userName.isBlank()) ? userName : "-";
+            String customerPhone = (userPhone != null && !userPhone.isBlank()) ? userPhone : "-";
 
             String orderedItems = (items != null && !items.isEmpty())
                     ? items.stream()
@@ -276,16 +282,18 @@ public class OrderService {
                     .orElse("-")
                     : "-";
 
+            String totalAmountStr = "₹" + cancelledOrder.getTotalAmount();
+
             whatsAppService.sendNewOrderAlert(
                     ownerWhatsAppNumber,
                     "en_US",
-                    "#IND" + cancelledOrder.getId(),
-                    cancelledOrder.getOrderStatus(),
+                    orderIdAndStatus,
                     orderDate,
-                    paymentInfo,
-                    userName,
-                    userPhone,
-                    orderedItems
+                    paymentDetails,
+                    customerName,
+                    customerPhone,
+                    orderedItems,
+                    totalAmountStr
             );
         } catch (Exception e) {
             System.err.println("Failed to send WhatsApp cancellation notification: " + e.getMessage());
